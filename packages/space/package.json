@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --port 4838 --strictPort",
     "build": "vite build && vite build --config vite.guest-meet.config.ts && vite build --config vite.guest-forms.config.ts && vite build --config vite.guest-booking.config.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=1280 tsc --noEmit",
     "test": "bun test test/",
     "test:e2e": "bun test e2e/"
   },

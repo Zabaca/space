@@ -7,7 +7,7 @@
   "workspaces": ["packages/*", "kit"],
   "scripts": {
     "test": "bun run --filter '*' test",
-    "typecheck": "bun run --filter '*' typecheck",
+    "typecheck": "bun run --sequential --no-exit-on-error --filter '*' typecheck",
     "check:public": "bun packages/workspace/scripts/public-check.ts --strict"
   }
 }
