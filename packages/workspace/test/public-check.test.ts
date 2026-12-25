@@ -316,8 +316,8 @@ describe('addresses and hosts', () => {
 
   test('a path on GitHub is the author’s own repository, an organisation the code names, or a finding', () => {
     const own = `github.com/${AUTHOR}`
-    for (const line of [`see https://${own}/zbc`, `git clone https://${own}/zbc-core.git`, `[the copy](https://${own}/zbc-space/tree/main)`, 'https://github.com/notofonts/noto-fonts', 'github.com/NotoFonts/x']) clean(line)
-    for (const line of [`https://${own}/zbc-anything`, `https://${own}/zbc-spacex`, `https://${own}/another-repo`, `https://${own}`, 'https://github.com/acmeplumbing/site', 'https://raw.githubusercontent.com/acmeplumbing/site/main/a.txt', 'git@github.com:acmeplumbing/site.git https://github.com/acmeplumbing/site']) {
+    for (const line of [`see https://${own}/zbc`, `git clone https://${own}/zbc-core.git`, `[the space](https://${own}/space/tree/main)`, `git clone https://${own}/space.git`, `[the old address](https://${own}/zbc-space/tree/main)`,'https://github.com/notofonts/noto-fonts', 'github.com/NotoFonts/x']) clean(line)
+    for (const line of [`https://${own}/zbc-anything`, `https://${own}/zbc-spacex`, `https://${own}/spacex`,`https://${own}/another-repo`, `https://${own}`, 'https://github.com/acmeplumbing/site', 'https://raw.githubusercontent.com/acmeplumbing/site/main/a.txt', 'git@github.com:acmeplumbing/site.git https://github.com/acmeplumbing/site']) {
       expect(kinds(line)).toEqual(['address'])
     }
     clean('https://github.com')

@@ -145,10 +145,10 @@ export const isPlaceholderMailbox = (name: string, domain: string): boolean => {
 export const INVENTED_TENANTS = ['northfield', 'brightwater', 'yourcompany', 'your-company', 'example', 'team', 'your-team', 'yourteam', 'myteam', 'my-team', 'proj', 'project', 'your-project', 'my-project', 'client-id', 'your-client-id', 'user', 'your-user'] as const
 
 /**
- * The repositories of the code's author that the code may point to (the deploy tool, its engine, the public copy of the space), written as the address is. Exactly these: a repository whose name only begins
- * with one of them is another repository.
+ * The repositories of the code's author that the code may point to (the deploy tool, its engine, the space's own repository and the space's old address, which still leads to it), written as the address is.
+ * Exactly these: a repository whose name only begins with one of them is another repository.
  */
-export const AUTHOR_REPOSITORIES = ['github.com/Zabaca/zbc', 'github.com/Zabaca/zbc-core', 'github.com/Zabaca/zbc-space'] as const
+export const AUTHOR_REPOSITORIES = ['github.com/Zabaca/zbc', 'github.com/Zabaca/zbc-core', 'github.com/Zabaca/space', 'github.com/Zabaca/zbc-space'] as const
 
 /** Organisations other than the author whose repositories the code names, each with why. An owner not here is a finding, whoever it is. */
 export const GITHUB_OWNERS: Record<string, string> = {

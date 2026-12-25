@@ -2,7 +2,7 @@
 
 One web address where a small company works: its mail, its calls and chat, its calendar, forms and documents sent for signature, its clients and what it knows, behind one sign-in. It runs as one Cloudflare Worker in the company's own Cloudflare account, and every company that runs it has its own.
 
-This folder is a copy the company owns. It is pulled into a project as `vendor/space` and may be changed there; an update merges a newer copy over it and keeps the project's changes.
+The space is written here, in [this repository](https://github.com/Zabaca/space). A project pulls it into `vendor/space` with `zbc add space`. That copy is the company's own and may be changed there; an update merges a newer version over it and keeps the project's changes. A change meant for everyone is a pull request here.
 
 ## What is here
 
