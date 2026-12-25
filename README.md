@@ -49,7 +49,9 @@ bun run check:public
 
 ## What may be written here
 
-Everything in this folder is public, comments and tests included. It names no real person, company, address, host, phone number or account id, and cites no private record. Invented people and companies use the reserved example domains and numbers. `bun run check:public` reads the whole folder and fails on anything else; it is also one of the tests.
+Everything in this folder is public, comments and tests included. It names no real person, company, address, host, phone number or account id, and cites no private record. Invented people and companies use the reserved example domains and numbers. It holds no business data: no persona, mail, calendar, contact or contract wording of a real install. It takes no history from anywhere else: a change arrives as files, never as another repository's commits.
+
+`bun run check:public` reads the whole folder and is also one of the tests. It finds only what a program can read, such as an address, host, phone number or account id that is not a reserved or allowed one, so whoever writes keeps to the rest.
 
 ## Licence
 
