@@ -181,8 +181,8 @@ export const HASH_FILES = /(?:^|\/)(?:bun\.lockb?|package-lock\.json|yarn\.lock|
 /** Where a home directory's name is generic and so safe: `/Users/you`, `/home/runner`. */
 export const GENERIC_HOME_NAMES = ['you', 'user', 'username', 'name', 'me', 'example', 'yourname', 'runner', 'node', 'app', 'ubuntu', 'sandbox', 'shared', 'agent', 'bun'] as const
 
-/** The only files exempt from the check: its own tests and the private-names test, which are made of offending lines on purpose. */
-export const EXEMPT_FILES = /(?:^|\/)test\/(?:public-check|private-names)\.test\.ts$/
+/** The only files exempt from the check: its own tests, and the private-names test at the top of the repository (no other file of that name), which are made of offending lines on purpose. */
+export const EXEMPT_FILES = /(?:^|\/)test\/public-check\.test\.ts$|^test\/private-names\.test\.ts$/
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // Addresses and hosts

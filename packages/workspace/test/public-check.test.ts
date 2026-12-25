@@ -646,9 +646,11 @@ describe('the check as a whole', () => {
     expect(kinds(`${'x'.repeat(200_000)} someone@realcorp.com`)).toEqual(['address'])
   })
 
-  test('only the check’s own tests are exempt', () => {
+  test('only the check’s own tests and the names test at the top are exempt', () => {
     expect(checkPublic({ path: 'packages/workspace/test/public-check.test.ts', text: 'someone@realcorp.com' })).toEqual([])
     expect(checkPublic({ path: 'test/public-check.test.ts', text: 'someone@realcorp.com' })).toEqual([])
+    expect(checkPublic({ path: 'test/private-names.test.ts', text: 'someone@realcorp.com' })).toEqual([])
+    found('someone@realcorp.com', 'packages/inbox/test/private-names.test.ts')
     found('someone@realcorp.com', 'packages/workspace/test/other.test.ts')
     found('someone@realcorp.com', 'packages/workspace/src/public-check.ts')
   })
