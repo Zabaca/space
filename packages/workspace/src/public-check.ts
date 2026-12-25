@@ -158,6 +158,7 @@ export const GITHUB_OWNERS: Record<string, string> = {
   mattn: 'Go modules the texts bridge depends on (go-colorable, go-isatty)',
   rs: 'Go module the texts bridge depends on (zerolog)',
   stretchr: 'Go module the texts bridge depends on (testify)',
+  getsops: 'sops, which the tests workflow installs for the forms tests',
 }
 
 /** An OAuth client id that counts up (`123456789012-abc…`), is all zeros, or is one digit and one letter is invented; a real one is a long number and random letters. */
@@ -180,8 +181,8 @@ export const HASH_FILES = /(?:^|\/)(?:bun\.lockb?|package-lock\.json|yarn\.lock|
 /** Where a home directory's name is generic and so safe: `/Users/you`, `/home/runner`. */
 export const GENERIC_HOME_NAMES = ['you', 'user', 'username', 'name', 'me', 'example', 'yourname', 'runner', 'node', 'app', 'ubuntu', 'sandbox', 'shared', 'agent', 'bun'] as const
 
-/** The only files exempt from the check: its own tests, which are made of offending lines on purpose. */
-export const EXEMPT_FILES = /(?:^|\/)test\/public-check\.test\.ts$/
+/** The only files exempt from the check: its own tests and the private-names test, which are made of offending lines on purpose. */
+export const EXEMPT_FILES = /(?:^|\/)test\/(?:public-check|private-names)\.test\.ts$/
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // Addresses and hosts

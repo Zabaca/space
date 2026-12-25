@@ -1,0 +1,137 @@
+# Everything this repository checks, and the version tag that follows it.
+#
+# A project pulls the space from a `vX.Y.Z` tag, so the tag is made only when
+# every job below has passed on main. To cut a version, raise `version` in
+# `package.json`.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The repository is public. Both checks read files and import no dependency,
+  # so nothing is installed and a line that must never be public fails the run
+  # before a minute is spent on anything else.
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: No private name
+        run: bun test test/private-names.test.ts
+
+      - name: Nothing real (the public check)
+        run: bun packages/workspace/scripts/public-check.ts --strict
+
+  # A workspace of Bun packages and a kit: a defect here ships to every company
+  # that runs one.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install
+
+      # Forms looks at PDFs (poppler's pdfsig checks a seal, pdftoppm renders a
+      # page to find a stamp) and tests its key-making script against a
+      # throwaway sops file. Where a tool is missing those tests skip, and a
+      # skipped test is a green one, so the run fails here instead.
+      - name: Poppler, age and sops for the forms tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils age
+          SOPS_VERSION=v3.13.3
+          SOPS_SHA256=e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+          curl -fsSL -o /tmp/sops "https://github.com/getsops/sops/releases/download/$SOPS_VERSION/sops-$SOPS_VERSION.linux.amd64"
+          echo "$SOPS_SHA256  /tmp/sops" | sha256sum -c -
+          sudo install -m 0755 /tmp/sops /usr/local/bin/sops
+          for tool in pdfsig pdftoppm age-keygen sops; do
+            command -v "$tool" >/dev/null || { echo "::error::$tool is missing, so the forms tests that need it would skip and pass for nothing."; exit 1; }
+          done
+
+      # `bun test` strips types rather than checking them.
+      - name: Typecheck the packages and the kit
+        run: bun run typecheck
+
+      # The suites build throwaway git repositories; an ambient signing setting
+      # must not be what fails them.
+      #
+      # `DEV` empty: from 1.5.0 `bun test` sets `import.meta.env.DEV` to true,
+      # which the space's code reads as `vite dev` and answers with its
+      # stand-ins for Google and the push service, so three inbox tests failed
+      # and the rest ran a path production never takes. An empty variable makes
+      # it false again, as it was before 1.5.0.
+      - name: Test the packages and the kit
+        env:
+          DEV: ''
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_SYSTEM: /dev/null
+        run: bun run test
+
+  # The texts bridge is Go and builds outside the Bun workspace. Its tests run on
+  # recorded objects and fakes: no phone, no Google, no space.
+  texts-bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/texts-bridge
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/texts-bridge/go.mod
+          cache-dependency-path: packages/texts-bridge/go.sum
+
+      # The sign-in capture tests start the runner's Chrome headless. Ubuntu's
+      # AppArmor refuses the unprivileged user namespaces Chrome's sandbox
+      # needs, so Chrome exits at once; allowing them keeps the sandbox on
+      # rather than testing a browser started without one.
+      - name: Let Chrome's sandbox start
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - run: go vet ./...
+      - run: go test ./...
+
+  # A tag for each version, once. It is never moved.
+  tag:
+    needs: [public, test, texts-bridge]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag with the space's version
+        run: |
+          VERSION=$(jq -r .version package.json)
+          TAG="v${VERSION}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "${TAG} is already published; the version did not change"
+          else
+            git tag "${TAG}"
+            git push origin "refs/tags/${TAG}"
+          fi
